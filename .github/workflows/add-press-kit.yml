@@ -1,0 +1,23 @@
+name: add-press-kit
+on:
+  push:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  add:
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          git clone https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git t && cd t
+          git remote add up https://github.com/getzola/themes.git && git fetch up master
+          git config user.name LaunchYay && git config user.email LaunchYay@users.noreply.github.com
+          git checkout -B add-press-kit up/master
+          git submodule add https://github.com/LaunchYay/zola-press-kit.git press-kit
+          git commit -m "Add press-kit theme"
+          git show --stat HEAD
+          git push -f origin add-press-kit
+      - name: Would it build the way the site does
+        run: |
+          curl -sSfL https://github.com/getzola/zola/releases/download/v0.23.6/zola-v0.23.6-x86_64-unknown-linux-gnu.tar.gz | sudo tar xz -C /usr/local/bin
+          cd t/press-kit && zola build -o /tmp/o --force && python3 -c "import tomllib;print(tomllib.load(open('theme.toml','rb')))"
